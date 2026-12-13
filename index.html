@@ -6,23 +6,41 @@
 <title>Christmas Tree · v17.6</title>
 <style>
   *{box-sizing:border-box;}
-  html,body{margin:0;height:100%;background:#04060a;overflow:hidden;}
+  html,body{margin:0;height:100%;background:#070403;overflow:hidden;}
   body{font-family:"Noto Serif SC","Songti SC","STSong",Georgia,serif;-webkit-tap-highlight-color:transparent;}
   #c{display:block;width:100%;height:100%;touch-action:none;cursor:grab;}
   #c.dragging{cursor:grabbing;}
   .vignette{position:fixed;inset:0;pointer-events:none;
-    background:radial-gradient(125% 85% at 50% 44%,rgba(0,0,0,0) 40%,rgba(0,0,0,.62) 100%);}
+    background:radial-gradient(125% 85% at 50% 44%,rgba(0,0,0,0) 38%,rgba(6,2,0,.66) 100%);}
   .hint{position:fixed;top:max(16px,2.6vh);left:0;right:0;text-align:center;pointer-events:none;
-    font-size:12px;letter-spacing:.3em;color:rgba(196,228,214,.45);
+    font-size:12px;letter-spacing:.3em;color:rgba(255,214,166,.42);
     animation:fadeOut 7s ease 1.4s forwards;}
   .tag{position:fixed;left:22px;bottom:20px;pointer-events:none;
-    font-size:11px;letter-spacing:.2em;color:rgba(255,226,172,.32);}
+    font-size:11px;letter-spacing:.2em;color:rgba(255,214,160,.3);}
   .title{position:fixed;left:0;right:0;bottom:max(24px,5.5vh);text-align:center;pointer-events:none;
     animation:rise 1.8s cubic-bezier(.2,.7,.2,1) .5s both;}
   .title h1{margin:0;font-weight:600;font-size:clamp(22px,4.2vw,46px);letter-spacing:.2em;
-    color:#fff7e2;text-shadow:0 0 16px rgba(255,206,120,.55),0 0 52px rgba(255,168,58,.3);}
+    color:#fff4d9;text-shadow:0 0 16px rgba(255,190,96,.6),0 0 56px rgba(255,150,40,.34);}
   .title p{margin:12px 0 0;font-size:clamp(10px,1.3vw,13px);letter-spacing:.5em;
-    color:rgba(255,236,196,.48);}
+    color:rgba(255,224,168,.46);}
+
+  /* 音乐按钮 */
+  .music{position:fixed;right:20px;bottom:20px;z-index:9;display:flex;align-items:center;gap:9px;
+    padding:10px 16px 10px 13px;border-radius:999px;cursor:pointer;
+    background:rgba(38,22,8,.55);border:1px solid rgba(255,196,110,.34);
+    color:#ffe3b0;font-size:12px;letter-spacing:.18em;font-family:inherit;
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    transition:border-color .3s ease,background .3s ease,transform .2s ease;
+    animation:rise 1.4s ease 1.8s both;}
+  .music:hover{border-color:rgba(255,206,124,.7);background:rgba(52,30,10,.7);}
+  .music:active{transform:scale(.97);}
+  .music .eq{display:flex;align-items:flex-end;gap:2px;height:13px;}
+  .music .eq i{display:block;width:2px;height:4px;border-radius:2px;background:#ffca7a;opacity:.5;}
+  .music.on .eq i{opacity:1;animation:eq .9s ease-in-out infinite;}
+  .music.on .eq i:nth-child(2){animation-delay:.18s;}
+  .music.on .eq i:nth-child(3){animation-delay:.36s;}
+  .music.on .eq i:nth-child(4){animation-delay:.54s;}
+  @keyframes eq{0%,100%{height:3px;}50%{height:13px;}}
   @keyframes rise{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
   @keyframes fadeOut{0%{opacity:0;}18%{opacity:1;}72%{opacity:1;}100%{opacity:0;}}
 </style>
@@ -33,6 +51,10 @@
 <div class="hint">拖动旋转 · 滚轮 / 双指缩放</div>
 <div class="tag">christmas-tree v17.6</div>
 <div class="title"><h1>Merry Christmas</h1><p>2 0 2 6</p></div>
+<button class="music" id="musicBtn" aria-label="播放或暂停音乐">
+  <span class="eq"><i></i><i></i><i></i><i></i></span>
+  <span id="musicTxt">音乐</span>
+</button>
 
 <script>
 (function () {
@@ -71,11 +93,11 @@
     return cv;
   }
 
-  /* ---------------- 树体几何 ---------------- */
+  /* ---------------- 树体几何（暖金配色） ---------------- */
   var TREE_H = 640, TREE_R = 208;
   var Y_BASE = -TREE_H * 0.46;
   var STAR = { x: 0, y: Y_BASE + TREE_H + 36, z: 0 };
-  var LIGHTS = ['#ff5d73', '#ffd166', '#5ef2a0', '#5fb2ff', '#ff86d8', '#ffffff'];
+  var LIGHTS = ['#ffb15c', '#ff7a42', '#ffd98a', '#fff3d6', '#ffcf6b', '#ff9f3c'];
   var points = [], strands = [];
 
   function buildTree() {
@@ -93,7 +115,7 @@
           z: Math.sin(ang) * rad,
           size: isLight ? 10 + Math.random() * 5 : 3 + Math.random() * 2.2,
           color: isLight ? LIGHTS[(Math.random() * LIGHTS.length) | 0]
-                         : (Math.random() < 0.22 ? '#ffe9b0' : '#c8ffe0'),
+                         : (Math.random() < 0.3 ? '#fff0cd' : '#ffce93'),
           light: isLight,
           phase: Math.random() * TAU,
           speed: 0.9 + Math.random() * 1.9,
@@ -106,14 +128,14 @@
       }
       strands.push(arr);
     }
-    /* 内部体积点，让树冠有厚度 */
+    /* 内部体积点 */
     for (k = 0; k < 470; k++) {
       var tt = Math.pow(Math.random(), 0.7);
       var rr = TREE_R * Math.pow(1 - tt, 1.07) * (0.55 + Math.random() * 0.45);
       var aa = Math.random() * TAU;
       points.push({
         x: Math.cos(aa) * rr, y: Y_BASE + tt * TREE_H, z: Math.sin(aa) * rr,
-        size: 2 + Math.random() * 2, color: '#9dffcf', light: false,
+        size: 2 + Math.random() * 2, color: '#ffbb78', light: false,
         phase: Math.random() * TAU, speed: 0.6,
         alpha: 0.12 + Math.random() * 0.2, strand: -1,
         sx: 0, sy: 0, sc: 1, zc: 1
@@ -124,9 +146,9 @@
       var a2 = Math.random() * TAU, r2 = 14 + Math.random() * 17;
       points.push({
         x: Math.cos(a2) * r2, y: Y_BASE - Math.random() * 82, z: Math.sin(a2) * r2,
-        size: 3 + Math.random() * 2.6, color: '#ffb066', light: false,
+        size: 3 + Math.random() * 2.6, color: '#e0a05e', light: false,
         phase: Math.random() * TAU, speed: 0.5,
-        alpha: 0.26 + Math.random() * 0.26, strand: -1,
+        alpha: 0.24 + Math.random() * 0.24, strand: -1,
         sx: 0, sy: 0, sc: 1, zc: 1
       });
     }
@@ -169,13 +191,13 @@
 
   function makeGradients() {
     bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.42, 0, W * 0.5, H * 0.42, Math.max(W, H) * 0.85);
-    bgGrad.addColorStop(0, '#0b1622');
-    bgGrad.addColorStop(0.45, '#070d16');
-    bgGrad.addColorStop(1, '#03050a');
+    bgGrad.addColorStop(0, '#1a1207');
+    bgGrad.addColorStop(0.45, '#0d0805');
+    bgGrad.addColorStop(1, '#050302');
 
     baseGlow = ctx.createRadialGradient(W * 0.5, H * 0.74, 0, W * 0.5, H * 0.74, Math.max(W, H) * 0.55);
-    baseGlow.addColorStop(0, 'rgba(56,190,140,0.16)');
-    baseGlow.addColorStop(0.5, 'rgba(30,120,110,0.07)');
+    baseGlow.addColorStop(0, 'rgba(255,168,72,0.15)');
+    baseGlow.addColorStop(0.5, 'rgba(180,96,26,0.06)');
     baseGlow.addColorStop(1, 'rgba(0,0,0,0)');
   }
 
@@ -190,23 +212,23 @@
     var zc = z2 + camDist;
     if (zc < 80) zc = 80;
     var sc = focal / zc;
-    return { sx: cx + x1 * sc, sy: cy - y2 * sc, sc: sc, zc: zc, x1: x1, y2: y2 };
+    return { sx: cx + x1 * sc, sy: cy - y2 * sc, sc: sc, zc: zc };
   }
 
-  /* ---------------- 绘制星 ---------------- */
+  /* ---------------- 顶端星 ---------------- */
   function drawStar(t) {
     var sp = project(STAR);
     var pulse = 0.74 + 0.26 * Math.sin(t * 2.1) + 0.05 * Math.sin(t * 7.7);
     var r = 24 * sp.sc;
 
-    var glow = sprite('#ffd98a');
+    var glow = sprite('#ffc96e');
     var gs = r * 9 * pulse;
-    ctx.globalAlpha = 0.5 * pulse;
+    ctx.globalAlpha = 0.55 * pulse;
     ctx.drawImage(glow, sp.sx - gs / 2, sp.sy - gs / 2, gs, gs);
 
-    var ray = sprite('#fff3cc');
+    var ray = sprite('#fff0c4');
     var rl = r * 13 * pulse;
-    ctx.globalAlpha = 0.3 * pulse;
+    ctx.globalAlpha = 0.32 * pulse;
     ctx.drawImage(ray, sp.sx - rl / 2, sp.sy - r * 1.2, rl, r * 2.4);
     ctx.drawImage(ray, sp.sx - r * 1.2, sp.sy - rl / 2, r * 2.4, rl);
 
@@ -220,7 +242,7 @@
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.closePath();
-    ctx.fillStyle = '#fff8dc';
+    ctx.fillStyle = '#fff7dc';
     ctx.fill();
     ctx.globalAlpha = 1;
   }
@@ -239,7 +261,6 @@
       rotX += (-0.05 - rotX) * Math.min(1, 0.01 * ds);
     }
 
-    /* 背景 */
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
     ctx.fillStyle = bgGrad;
@@ -247,8 +268,7 @@
 
     ctx.globalCompositeOperation = 'lighter';
 
-    /* 星空 */
-    var stSprite = sprite('#cfe8ff');
+    var stSprite = sprite('#ffe6bd');
     for (var s = 0; s < bgStars.length; s++) {
       var bs = bgStars[s];
       var tw = 0.16 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(t * bs.sp + bs.phase), 2.6);
@@ -257,12 +277,10 @@
       ctx.drawImage(stSprite, bs.x - sz, bs.y - sz, sz * 2, sz * 2);
     }
 
-    /* 地面光晕 */
     ctx.globalAlpha = 1;
     ctx.fillStyle = baseGlow;
     ctx.fillRect(0, 0, W, H);
 
-    /* 投影全部点位 */
     for (var i = 0; i < points.length; i++) {
       var p = points[i];
       var pr = project(p);
@@ -270,7 +288,7 @@
     }
 
     /* 螺旋花环连线 */
-    ctx.strokeStyle = 'rgba(120,255,200,0.055)';
+    ctx.strokeStyle = 'rgba(255,190,118,0.06)';
     ctx.lineWidth = 1;
     for (var si = 0; si < strands.length; si++) {
       var arr = strands[si];
@@ -282,7 +300,6 @@
       ctx.stroke();
     }
 
-    /* 按深度排序后绘制光点 */
     points.sort(function (a, b) { return b.zc - a.zc; });
     for (var m = 0; m < points.length; m++) {
       var pt = points[m];
@@ -295,12 +312,10 @@
       ctx.drawImage(sprite(pt.color), pt.sx - rr, pt.sy - rr, rr * 2, rr * 2);
     }
 
-    /* 顶端星 */
     ctx.globalAlpha = 1;
     drawStar(t);
 
-    /* 雪花 */
-    var flake = sprite('#dff4ff');
+    var flake = sprite('#ffe0b4');
     for (var f = 0; f < snow.length; f++) {
       var sn = snow[f];
       sn.y += sn.vy * ds;
@@ -335,9 +350,166 @@
     initSnow();
   }
 
+  /* ---------------- 音乐：Web Audio 合成铃铛版 Jingle Bells ---------------- */
+  var music = { ctx: null, master: null, on: false, timer: null, started: false };
+  var musicBtn = document.getElementById('musicBtn');
+  var musicTxt = document.getElementById('musicTxt');
+  var BPM = 132, BEAT = 60 / BPM;
+
+  /* [音名, 拍数] —— Jingle Bells 副歌 */
+  var MELODY = [
+    ['E4', 1], ['E4', 1], ['E4', 2],
+    ['E4', 1], ['E4', 1], ['E4', 2],
+    ['E4', 1], ['G4', 1], ['C4', 1.5], ['D4', 0.5],
+    ['E4', 4],
+    ['F4', 1], ['F4', 1], ['F4', 1.5], ['F4', 0.5],
+    ['F4', 1], ['E4', 1], ['E4', 1], ['E4', 1],
+    ['E4', 1], ['D4', 1], ['D4', 1], ['E4', 1],
+    ['D4', 2], ['G4', 2],
+    ['E4', 1], ['E4', 1], ['E4', 2],
+    ['E4', 1], ['E4', 1], ['E4', 2],
+    ['E4', 1], ['G4', 1], ['C4', 1.5], ['D4', 0.5],
+    ['E4', 4],
+    ['F4', 1], ['F4', 1], ['F4', 1.5], ['F4', 0.5],
+    ['F4', 1], ['E4', 1], ['E4', 1], ['E4', 1],
+    ['G4', 1], ['G4', 1], ['F4', 1], ['D4', 1],
+    ['C4', 4]
+  ];
+  /* 每小节低音根音 */
+  var BASS = ['C3', 'C3', 'C3', 'C3', 'F3', 'F3', 'G3', 'G3',
+              'C3', 'C3', 'C3', 'C3', 'F3', 'F3', 'G3', 'C3'];
+
+  function freqOf(name) {
+    var m = /^([A-G])(#?)(\d)$/.exec(name);
+    if (!m) return 440;
+    var base = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] ? 1 : 0);
+    var midi = 12 * (parseInt(m[3], 10) + 1) + base;
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  function ensureAudio() {
+    if (music.ctx) return true;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    var c = new AC();
+    music.ctx = c;
+
+    var master = c.createGain();
+    master.gain.value = 0;
+    var lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 5600;
+    lp.Q.value = 0.4;
+
+    var delay = c.createDelay(1);
+    delay.delayTime.value = 0.23;
+    var fb = c.createGain();
+    fb.gain.value = 0.24;
+    var wet = c.createGain();
+    wet.gain.value = 0.45;
+
+    master.connect(lp);
+    lp.connect(c.destination);
+    lp.connect(delay);
+    delay.connect(fb);
+    fb.connect(delay);
+    delay.connect(wet);
+    wet.connect(c.destination);
+    music.master = master;
+    return true;
+  }
+
+  function playBell(t, f, dur, vol) {
+    var c = music.ctx;
+    var g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+    var o1 = c.createOscillator();
+    o1.type = 'triangle';
+    o1.frequency.value = f;
+    var o2 = c.createOscillator();
+    o2.type = 'sine';
+    o2.frequency.value = f * 2.002;
+    var g2 = c.createGain();
+    g2.gain.value = 0.2;
+
+    o1.connect(g);
+    o2.connect(g2);
+    g2.connect(g);
+    g.connect(music.master);
+    o1.start(t); o2.start(t);
+    o1.stop(t + dur + 0.06); o2.stop(t + dur + 0.06);
+  }
+
+  function playBass(t, f) {
+    var c = music.ctx;
+    var g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.09, t + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.9);
+    var o = c.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = f / 2;
+    o.connect(g);
+    g.connect(music.master);
+    o.start(t);
+    o.stop(t + 2);
+  }
+
+  function scheduleLoop() {
+    var c = music.ctx;
+    var t0 = c.currentTime + 0.15;
+    var i, t = t0;
+    for (i = 0; i < MELODY.length; i++) {
+      var d = MELODY[i][1] * BEAT;
+      playBell(t, freqOf(MELODY[i][0]), Math.max(0.26, d * 1.4), 0.15);
+      t += d;
+    }
+    for (i = 0; i < BASS.length; i++) {
+      playBass(t0 + i * 4 * BEAT, freqOf(BASS[i]));
+    }
+    var total = 64 * BEAT;
+    music.timer = setTimeout(scheduleLoop, Math.max(600, (total - 0.35) * 1000));
+  }
+
+  function setMusic(on) {
+    if (!ensureAudio()) return;
+    var c = music.ctx;
+    if (on) {
+      if (c.state === 'suspended') c.resume();
+      music.master.gain.cancelScheduledValues(c.currentTime);
+      music.master.gain.setTargetAtTime(0.5, c.currentTime, 0.5);
+      if (!music.on) { music.on = true; scheduleLoop(); }
+    } else {
+      music.master.gain.cancelScheduledValues(c.currentTime);
+      music.master.gain.setTargetAtTime(0, c.currentTime, 0.12);
+      clearTimeout(music.timer);
+      music.timer = null;
+      music.on = false;
+    }
+    musicBtn.classList.toggle('on', music.on);
+    musicTxt.textContent = music.on ? '音乐' : '静音';
+  }
+
+  musicBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    setMusic(!music.on);
+    music.started = true;
+  });
+
+  /* 首次点击页面时自动起乐（浏览器要求用户手势后才能播放） */
+  function autoStart() {
+    if (music.started) return;
+    music.started = true;
+    setMusic(true);
+  }
+
   /* ---------------- 交互 ---------------- */
   canvas.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'touch' && e.isPrimary === false) return;
+    autoStart();
     dragging = true;
     lastX = e.clientX;
     lastY = e.clientY;
@@ -355,13 +527,12 @@
     velY = clamp(dx * 0.0028, -0.06, 0.06);
   });
 
-  function endDrag(e) {
+  function endDrag() {
     dragging = false;
     canvas.classList.remove('dragging');
   }
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
-  canvas.addEventListener('pointerleave', function () { if (!dragging) return; });
 
   canvas.addEventListener('wheel', function (e) {
     e.preventDefault();
